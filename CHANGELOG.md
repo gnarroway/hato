@@ -1,6 +1,12 @@
 # Change Log
 All notable changes to this project will be documented in this file. This change log follows the conventions of [keepachangelog.com](http://keepachangelog.com/).
 
+## [Unreleased]
+
+### Added
+- `query` convenience function for HTTP QUERY requests
+- encode `form-params` as the request body for `:query` requests
+
 ## [1.0.0]
 
 ### Changed
