@@ -378,3 +378,9 @@
     :doc "Makes an HTTP OPTIONS request."}
   options
   (partial configure-and-execute :options))
+
+(def
+  ^{:arglists '([url & {:keys [accept accept-encoding content-type body as coerce query-params form-params multi-param-style multipart headers basic-auth oauth-token decompress-body? throw-exceptions? async? http-client expect-continue timeout version] :as opts}])
+    :doc "Makes an HTTP QUERY request."}
+  query
+  (partial configure-and-execute :query))

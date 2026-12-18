@@ -312,6 +312,12 @@
               :content-type   "application/x-www-form-urlencoded"
               :request-method :post} r))))
 
+  (testing "with query request method"
+    (let [r ((wrap-form-params identity) {:form-params {:moo "cow boy!"} :request-method :query :content-type :json})]
+      (is (= {:body           "{\"moo\":\"cow boy!\"}"
+              :content-type   "application/json"
+              :request-method :query} r))))
+
   (testing "coercing to json"
     (let [r ((wrap-form-params identity) {:form-params {:moo "cow boy!"} :request-method :post :content-type :json})]
       (is (= {:body           "{\"moo\":\"cow boy!\"}"

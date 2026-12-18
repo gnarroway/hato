@@ -9,8 +9,9 @@
             [cognitect.transit :as transit]
             [promesa.exec :as pexec]
             [ring.middleware.multipart-params])
-  (:import (java.io InputStream ByteArrayOutputStream)
-           (java.net ProxySelector CookieHandler CookieManager)
+  (:import (com.sun.net.httpserver HttpHandler HttpServer)
+           (java.io InputStream ByteArrayOutputStream)
+           (java.net InetSocketAddress ProxySelector CookieHandler CookieManager)
            (java.net.http HttpClient$Redirect HttpClient$Version HttpClient)
            (java.time Duration)
            (javax.net.ssl SSLContext)
@@ -146,6 +147,27 @@
                 :form  {:Content/type "image/jpeg"
                         :eggplant     "Eggplants"
                         :title        "My Awesome Picture"}} (:body r)))))))
+
+(deftest ^:integration test-query-request
+  (testing "query request sends form-params as the body"
+    (let [server (doto (HttpServer/create (InetSocketAddress. 1234) 0)
+                   (.createContext "/" (reify HttpHandler
+                                         (handle [_ exchange]
+                                           (let [resp (.getBytes ^String (json/generate-string
+                                                                          {:method (.getRequestMethod exchange)
+                                                                           :body   (slurp (.getRequestBody exchange))}))]
+                                             (.add (.getResponseHeaders exchange) "Content-Type" "application/json")
+                                             (.sendResponseHeaders exchange 200 (alength resp))
+                                             (with-open [os (.getResponseBody exchange)]
+                                               (.write os resp))))))
+                   (.start))]
+      (try
+        (let [r (query "http://localhost:1234" {:form-params  {:a 1}
+                                                :content-type :json
+                                                :as           :json})]
+          (is (= {:method "QUERY" :body "{\"a\":1}"} (:body r))))
+        (finally
+          (.stop server 0))))))
 
 (deftest ^:integration test-basic-response-async
   (testing "basic request returns something"
